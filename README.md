@@ -38,7 +38,9 @@
 
 ### 方式一：运行独立桌面版（推荐，真实扫描本机）
 
-1. 在本仓库中下载 [`dist/拾净电脑清理.exe`](dist/拾净电脑清理.exe)（约 **9.4 MB**，单文件免安装）。
+1. 下载可执行程序（二选一，约 **9.4 MB**，单文件免安装）：
+   - **Releases 一键下载（推荐）**：前往 [Releases v1.0.0](https://github.com/xiaowulai-s/shijing-cleaner/releases/tag/v1.0.0) 或 [最新 Release](https://github.com/xiaowulai-s/shijing-cleaner/releases/latest) 下载 `shijing-cleaner-1.0.0.exe`。
+   - 仓库内直接下载：[`dist/拾净电脑清理.exe`](dist/拾净电脑清理.exe)。
 2. 双击运行，自动弹出独立桌面窗口并开始全面后台扫描。
 3. 扫描完成后默认已勾选低风险项，点击右侧 **「预览清理清单」**，核对并勾选确认后即可查看报告。
 4. 退出：直接关闭窗口即可（后台进程会在十几秒内自动退出，不残留），或在 **设置 → 退出拾净** 立即退出。
