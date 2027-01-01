@@ -1,0 +1,15 @@
+# Python 缓存与本地虚拟环境
+__pycache__/
+*.py[cod]
+.venv/
+.venv-build/
+
+# PyInstaller 构建中间产物
+.build/
+
+# 本地测试工作区与浏览器测试缓存（测试脚本归档在 tests/ 下）
+.qa/
+
+# 系统杂项
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,1919 @@
+{
+  "rules": [
+    {
+      "id": "AI-001",
+      "cat": "ai",
+      "name": "WorkBuddy 界面与资源缓存",
+      "owner": "WorkBuddy",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\WorkBuddy\\Cache · CachedData · Code Cache",
+      "logic": "仅清理 Chromium 界面缓存与代码编译缓存；对话记录、User 存储、Local Storage 与登录状态受保护。",
+      "basis": "Electron 目录签名 + 进程路径",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 210,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "workbuddy",
+      "paths": [
+        "{APPDATA}/WorkBuddy/Cache",
+        "{APPDATA}/WorkBuddy/CachedData",
+        "{APPDATA}/WorkBuddy/Code Cache",
+        "{APPDATA}/WorkBuddy/GPUCache",
+        "{APPDATA}/WorkBuddy/DawnGraphiteCache",
+        "{APPDATA}/WorkBuddy/DawnWebGPUCache"
+      ]
+    },
+    {
+      "id": "AI-002",
+      "cat": "ai",
+      "name": "WorkBuddy 多会话分区缓存",
+      "owner": "WorkBuddy",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\WorkBuddy\\Partitions\\*\\Cache",
+      "logic": "仅匹配各分区下的 Cache / Code Cache / GPUCache；分区内的 Local Storage、IndexedDB 与 Cookie 不触碰。",
+      "basis": "Partitions 目录结构",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 209,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "workbuddy",
+      "paths": [
+        "{APPDATA}/WorkBuddy/Partitions/*/Cache",
+        "{APPDATA}/WorkBuddy/Partitions/*/Code Cache",
+        "{APPDATA}/WorkBuddy/Partitions/*/GPUCache"
+      ]
+    },
+    {
+      "id": "AI-003",
+      "cat": "ai",
+      "name": "WorkBuddy 崩溃报告与运行日志",
+      "owner": "WorkBuddy",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\WorkBuddy\\CrashReport · logs",
+      "logic": "崩溃转储与运行日志不影响会话记录与配置；正在写入的日志会因句柄占用自动跳过。",
+      "basis": "日志目录签名 + 文件头",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 208,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "workbuddy",
+      "paths": [
+        "{APPDATA}/WorkBuddy/CrashReport",
+        "{APPDATA}/WorkBuddy/logs",
+        "{LOCALAPPDATA}/WorkBuddy/logs"
+      ]
+    },
+    {
+      "id": "AI-004",
+      "cat": "ai",
+      "name": "WorkBuddy 桌面更新器下载残留",
+      "owner": "WorkBuddy Updater",
+      "ownerType": "AI 工具",
+      "target": "%LOCALAPPDATA%\\@genieworkbuddy-desktop-updater",
+      "logic": "安装完成后遗留的旧版更新安装包，超过 3 天未变动且排除 pending 待安装目录；再次升级会自动重新下载。",
+      "basis": "Electron Updater 目录签名 + 时间戳",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 207,
+      "maxDepth": 4,
+      "minAgeDays": 3,
+      "tool": "workbuddy",
+      "paths": [
+        "{LOCALAPPDATA}/@genieworkbuddy-desktop-updater"
+      ],
+      "excludeSub": [
+        "\\pending\\"
+      ]
+    },
+    {
+      "id": "AI-005",
+      "cat": "ai",
+      "name": "opencode 桌面端缓存",
+      "owner": "opencode",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\ai.opencode.desktop\\Cache · compile-cache",
+      "logic": "界面缓存、着色器与编译缓存（compile-cache）重启后自动重建；会话数据库与本地存储不在范围内。",
+      "basis": "目录签名 + 应用标识",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 206,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "opencode",
+      "paths": [
+        "{APPDATA}/ai.opencode.desktop/Cache",
+        "{APPDATA}/ai.opencode.desktop/Code Cache",
+        "{APPDATA}/ai.opencode.desktop/GPUCache",
+        "{APPDATA}/ai.opencode.desktop/DawnGraphiteCache",
+        "{APPDATA}/ai.opencode.desktop/DawnWebGPUCache",
+        "{APPDATA}/ai.opencode.desktop/GrShaderCache",
+        "{APPDATA}/ai.opencode.desktop/ShaderCache",
+        "{APPDATA}/ai.opencode.desktop/compile-cache"
+      ]
+    },
+    {
+      "id": "AI-006",
+      "cat": "ai",
+      "name": "opencode 运行日志与崩溃转储",
+      "owner": "opencode",
+      "ownerType": "AI 工具",
+      "target": "%USERPROFILE%\\.local\\share\\opencode\\log · Crashpad",
+      "logic": "opencode 运行日志与桌面端崩溃转储；opencode.db 会话数据库、tool-output 与 repos 均受保护。",
+      "basis": "官方日志目录约定",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 205,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "opencode",
+      "paths": [
+        "{USERPROFILE}/.local/share/opencode/log",
+        "{APPDATA}/ai.opencode.desktop/Crashpad"
+      ]
+    },
+    {
+      "id": "AI-007",
+      "cat": "ai",
+      "name": "opencode 可重建运行时组件缓存",
+      "owner": "opencode",
+      "ownerType": "AI 工具",
+      "target": "%USERPROFILE%\\.cache\\opencode\\bin",
+      "logic": "opencode 自动下载的运行时二进制缓存；超过 14 天未使用才纳入，删除后下次需要时会重新下载。",
+      "basis": "缓存目录签名 + 时间戳",
+      "confidence": "高",
+      "risk": "medium",
+      "priority": 204,
+      "maxDepth": 4,
+      "minAgeDays": 14,
+      "tool": "opencode",
+      "paths": [
+        "{USERPROFILE}/.cache/opencode/bin"
+      ]
+    },
+    {
+      "id": "AI-008",
+      "cat": "ai",
+      "name": "opencode 桌面更新器下载残留",
+      "owner": "opencode Updater",
+      "ownerType": "AI 工具",
+      "target": "%LOCALAPPDATA%\\@opencodedesktop-updater",
+      "logic": "已安装版本遗留的更新安装包，排除 pending 目录且仅处理超过 3 天的文件。",
+      "basis": "Updater 目录签名 + 时间戳",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 203,
+      "maxDepth": 4,
+      "minAgeDays": 3,
+      "tool": "opencode",
+      "paths": [
+        "{LOCALAPPDATA}/@opencodedesktop-updater"
+      ],
+      "excludeSub": [
+        "\\pending\\"
+      ]
+    },
+    {
+      "id": "AI-009",
+      "cat": "ai",
+      "name": "ZCode 界面缓存与性能遥测",
+      "owner": "ZCode",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\ZCode\\rum-electron-store · Cache",
+      "logic": "界面缓存与 RUM 性能监控数据可清理；session 目录、登录态与用户配置受保护。",
+      "basis": "目录签名 + 文件用途",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 202,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "zcode",
+      "paths": [
+        "{APPDATA}/ZCode/rum-electron-store",
+        "{APPDATA}/ZCode/Cache",
+        "{APPDATA}/ZCode/Code Cache",
+        "{APPDATA}/ZCode/GPUCache",
+        "{APPDATA}/ZCode/CachedData"
+      ],
+      "excludeSub": [
+        "session"
+      ]
+    },
+    {
+      "id": "AI-010",
+      "cat": "ai",
+      "name": "ZCode 桌面更新器下载残留",
+      "owner": "ZCode Updater",
+      "ownerType": "AI 工具",
+      "target": "%LOCALAPPDATA%\\@zcodedesktop-updater",
+      "logic": "ZCode 旧更新安装包缓存，超过 3 天且排除 pending 目录。",
+      "basis": "Updater 目录签名 + 时间戳",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 201,
+      "maxDepth": 4,
+      "minAgeDays": 3,
+      "tool": "zcode",
+      "paths": [
+        "{LOCALAPPDATA}/@zcodedesktop-updater"
+      ],
+      "excludeSub": [
+        "\\pending\\"
+      ]
+    },
+    {
+      "id": "AI-011",
+      "cat": "ai",
+      "name": "Trae 界面与扩展包缓存",
+      "owner": "Trae",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\Trae\\Cache · CachedExtensionVSIXs",
+      "logic": "仅清理界面缓存、GPU 缓存与扩展安装包缓存；workspaceStorage、History、ModularData 与 AI 会话数据受保护。",
+      "basis": "目录签名（白名单式精确子目录）",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 200,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "trae",
+      "paths": [
+        "{APPDATA}/Trae/Cache",
+        "{APPDATA}/Trae/Code Cache",
+        "{APPDATA}/Trae/GPUCache",
+        "{APPDATA}/Trae/CachedData",
+        "{APPDATA}/Trae/CachedExtensionVSIXs",
+        "{APPDATA}/Trae/Partitions/*/Cache"
+      ]
+    },
+    {
+      "id": "AI-012",
+      "cat": "ai",
+      "name": "Trae 运行日志",
+      "owner": "Trae",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\Trae\\logs",
+      "logic": "编辑器与 AI 插件运行日志；不影响项目文件、对话历史与设置。",
+      "basis": "日志目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 199,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "trae",
+      "paths": [
+        "{APPDATA}/Trae/logs"
+      ]
+    },
+    {
+      "id": "AI-013",
+      "cat": "ai",
+      "name": "Trae CN 界面与扩展包缓存",
+      "owner": "Trae CN",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\Trae CN\\Cache · CachedExtensionVSIXs",
+      "logic": "Trae 国内版界面与扩展包缓存；workspaceStorage 与 History 等用户数据不进入匹配范围。",
+      "basis": "目录签名 + 进程路径",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 198,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "trae",
+      "paths": [
+        "{APPDATA}/Trae CN/Cache",
+        "{APPDATA}/Trae CN/Code Cache",
+        "{APPDATA}/Trae CN/GPUCache",
+        "{APPDATA}/Trae CN/CachedData",
+        "{APPDATA}/Trae CN/CachedExtensionVSIXs",
+        "{APPDATA}/Trae CN/Partitions/*/Cache"
+      ]
+    },
+    {
+      "id": "AI-014",
+      "cat": "ai",
+      "name": "TRAE SOLO 日志与界面缓存",
+      "owner": "TRAE SOLO CN",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\TRAE SOLO CN\\logs · Cache",
+      "logic": "TRAE SOLO 的运行日志与界面缓存；Workspaces、IndexedDB 与 Local Storage 受保护。",
+      "basis": "目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 197,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "trae",
+      "paths": [
+        "{APPDATA}/TRAE SOLO CN/logs",
+        "{APPDATA}/TRAE SOLO CN/Cache",
+        "{APPDATA}/TRAE SOLO CN/Code Cache",
+        "{APPDATA}/TRAE SOLO CN/GPUCache"
+      ]
+    },
+    {
+      "id": "AI-015",
+      "cat": "ai",
+      "name": "VS Code 与 Copilot 编译缓存",
+      "owner": "VS Code / Copilot",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\Code\\CachedData",
+      "logic": "扩展宿主与 TypeScript 编译缓存 CachedData，重启编辑器自动重建；workspaceStorage 与 Copilot 对话受保护。",
+      "basis": "目录签名 + 扩展缓存结构",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 196,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "vscode",
+      "paths": [
+        "{APPDATA}/Code/CachedData",
+        "{APPDATA}/Code - Insiders/CachedData"
+      ]
+    },
+    {
+      "id": "AI-016",
+      "cat": "ai",
+      "name": "VS Code 界面与 GPU 缓存",
+      "owner": "VS Code / Copilot",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\Code\\Cache · Code Cache",
+      "logic": "界面网络缓存、JS 编译缓存与 GPU 缓存；不清除扩展源码、设置、本地历史（History）与工作区数据。",
+      "basis": "Chromium 缓存目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 195,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "vscode",
+      "paths": [
+        "{APPDATA}/Code/Cache",
+        "{APPDATA}/Code/Code Cache",
+        "{APPDATA}/Code/GPUCache",
+        "{APPDATA}/Code/Crashpad",
+        "{APPDATA}/Code - Insiders/Cache",
+        "{APPDATA}/Code - Insiders/Code Cache",
+        "{APPDATA}/Code - Insiders/GPUCache"
+      ]
+    },
+    {
+      "id": "AI-017",
+      "cat": "ai",
+      "name": "VS Code 扩展 VSIX 安装包缓存",
+      "owner": "VS Code",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\Code\\CachedExtensionVSIXs",
+      "logic": "扩展市场下载的 VSIX 安装包副本；已安装的扩展不受影响，回退版本时会重新下载。",
+      "basis": "VS Code 缓存命名",
+      "confidence": "中",
+      "risk": "low",
+      "priority": 194,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "vscode",
+      "paths": [
+        "{APPDATA}/Code/CachedExtensionVSIXs",
+        "{APPDATA}/Code - Insiders/CachedExtensionVSIXs"
+      ]
+    },
+    {
+      "id": "AI-018",
+      "cat": "ai",
+      "name": "Cursor 扩展与索引缓存",
+      "owner": "Cursor",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\Cursor\\CachedData",
+      "logic": "代码索引编译缓存与扩展宿主缓存；对话历史与工作区存储不在匹配目录内。",
+      "basis": "目录签名 + 进程路径",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 193,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "cursor",
+      "paths": [
+        "{APPDATA}/Cursor/CachedData",
+        "{APPDATA}/Cursor/CachedExtensionVSIXs"
+      ]
+    },
+    {
+      "id": "AI-019",
+      "cat": "ai",
+      "name": "Cursor 编辑器缓存",
+      "owner": "Cursor",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\Cursor\\Cache · Code Cache",
+      "logic": "界面资源与 GPU 缓存，可自动重建，不影响登录状态。",
+      "basis": "目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 192,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "cursor",
+      "paths": [
+        "{APPDATA}/Cursor/Cache",
+        "{APPDATA}/Cursor/Code Cache",
+        "{APPDATA}/Cursor/GPUCache"
+      ]
+    },
+    {
+      "id": "AI-020",
+      "cat": "ai",
+      "name": "Claude 桌面端缓存",
+      "owner": "Claude",
+      "ownerType": "AI 工具",
+      "target": "%LOCALAPPDATA%\\AnthropicClaude\\Cache",
+      "logic": "桌面端界面与网页资源缓存；Local Storage、会话记录与登录凭据受保护。",
+      "basis": "目录签名 + 应用标识",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 191,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "claude",
+      "paths": [
+        "{LOCALAPPDATA}/AnthropicClaude/Cache",
+        "{LOCALAPPDATA}/AnthropicClaude/Code Cache",
+        "{LOCALAPPDATA}/AnthropicClaude/GPUCache",
+        "{APPDATA}/Claude/Cache",
+        "{APPDATA}/Claude/Code Cache"
+      ]
+    },
+    {
+      "id": "AI-021",
+      "cat": "ai",
+      "name": "ChatGPT 桌面端缓存",
+      "owner": "ChatGPT",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\ChatGPT\\Cache",
+      "logic": "桌面端预加载与界面缓存；不触碰本地会话、Cookie 与账号凭据。",
+      "basis": "目录签名 + 应用标识",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 190,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "chatgpt",
+      "paths": [
+        "{APPDATA}/ChatGPT/Cache",
+        "{APPDATA}/ChatGPT/Code Cache",
+        "{APPDATA}/ChatGPT/GPUCache",
+        "{LOCALAPPDATA}/ChatGPT/Cache"
+      ]
+    },
+    {
+      "id": "AI-022",
+      "cat": "ai",
+      "name": "Windsurf 缓存",
+      "owner": "Windsurf",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\Windsurf\\Cache · CachedData",
+      "logic": "与 VS Code 系相同的缓存目录签名；未安装时该规则自然不命中。",
+      "basis": "目录签名",
+      "confidence": "中",
+      "risk": "low",
+      "priority": 189,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "windsurf",
+      "paths": [
+        "{APPDATA}/Windsurf/Cache",
+        "{APPDATA}/Windsurf/CachedData",
+        "{APPDATA}/Windsurf/Code Cache"
+      ]
+    },
+    {
+      "id": "AI-023",
+      "cat": "ai",
+      "name": "Claude Code CLI 下载缓存",
+      "owner": "Claude Code",
+      "ownerType": "AI 工具",
+      "target": "%LOCALAPPDATA%\\claude-cli-nodejs\\Cache",
+      "logic": "CLI 自动更新下载的压缩包与解压缓存；会话记录（~/.claude/projects）与配置受保护。",
+      "basis": "官方 CLI 缓存路径",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 188,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "claude",
+      "paths": [
+        "{LOCALAPPDATA}/claude-cli-nodejs/Cache"
+      ]
+    },
+    {
+      "id": "AI-024",
+      "cat": "ai",
+      "name": "Claude Code 遥测与临时文件",
+      "owner": "Claude Code",
+      "ownerType": "AI 工具",
+      "target": "%USERPROFILE%\\.claude\\telemetry · tmp",
+      "logic": "遥测统计日志与临时文件；projects 对话历史、sessions、backups 与 settings.json 受保护。",
+      "basis": "官方目录用途约定",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 187,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "claude",
+      "paths": [
+        "{USERPROFILE}/.claude/telemetry",
+        "{USERPROFILE}/.claude/tmp"
+      ]
+    },
+    {
+      "id": "AI-025",
+      "cat": "ai",
+      "name": "OpenAI Codex 临时与日志目录",
+      "owner": "OpenAI Codex",
+      "ownerType": "AI 工具",
+      "target": "%USERPROFILE%\\.codex\\tmp · log",
+      "logic": "仅匹配 codex 的 tmp 与 log 子目录；auth.json 密钥、config.toml 配置及 *.sqlite 状态数据库受保护。",
+      "basis": "目录签名 + 精确子目录",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 186,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "codex",
+      "paths": [
+        "{USERPROFILE}/.codex/tmp",
+        "{USERPROFILE}/.codex/log"
+      ]
+    },
+    {
+      "id": "AI-026",
+      "cat": "ai",
+      "name": "Gemini CLI 与 Antigravity 缓存",
+      "owner": "Gemini / Antigravity",
+      "ownerType": "AI 工具",
+      "target": "%USERPROFILE%\\.gemini\\cache · %APPDATA%\\Antigravity\\Cache",
+      "logic": "Gemini CLI 临时缓存与 Antigravity IDE 界面缓存；登录凭据与项目配置受保护。",
+      "basis": "目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 185,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "gemini",
+      "paths": [
+        "{USERPROFILE}/.gemini/cache",
+        "{USERPROFILE}/.gemini/tmp",
+        "{APPDATA}/Antigravity/Cache",
+        "{APPDATA}/Antigravity/Code Cache",
+        "{APPDATA}/Antigravity/GPUCache"
+      ]
+    },
+    {
+      "id": "AI-027",
+      "cat": "ai",
+      "name": "Antigravity 更新器下载残留",
+      "owner": "Antigravity Updater",
+      "ownerType": "AI 工具",
+      "target": "%LOCALAPPDATA%\\antigravity-updater",
+      "logic": "AI IDE 自动更新器下载的旧安装包，超过 3 天且排除 pending 目录。",
+      "basis": "Updater 目录签名 + 时间戳",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 184,
+      "maxDepth": 4,
+      "minAgeDays": 3,
+      "tool": "gemini",
+      "paths": [
+        "{LOCALAPPDATA}/antigravity-updater"
+      ],
+      "excludeSub": [
+        "\\pending\\"
+      ]
+    },
+    {
+      "id": "AI-028",
+      "cat": "ai",
+      "name": "Copilot 与 CodeBuddy 插件日志",
+      "owner": "Copilot / CodeBuddy",
+      "ownerType": "AI 工具",
+      "target": "%USERPROFILE%\\.copilot\\logs · .codebuddy\\logs",
+      "logic": "AI 编程插件运行日志与诊断报告；session-state、installed-plugins 与配置文件受保护。",
+      "basis": "日志目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 183,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "codebuddy",
+      "paths": [
+        "{USERPROFILE}/.copilot/logs",
+        "{USERPROFILE}/.codebuddy/logs",
+        "{USERPROFILE}/.codebuddy/diagnostics",
+        "{USERPROFILE}/.codebuddycn/logs",
+        "{LOCALAPPDATA}/copilot/cache"
+      ]
+    },
+    {
+      "id": "AI-029",
+      "cat": "ai",
+      "name": "腾讯元宝桌面端缓存",
+      "owner": "腾讯元宝",
+      "ownerType": "AI 工具",
+      "target": "%LOCALAPPDATA%\\com.tencent.yuanbao\\EBWebView\\Default\\Cache",
+      "logic": "WebView2 网页资源与脚本缓存；Cookie、Local Storage 与登录状态受保护。",
+      "basis": "WebView2 目录结构",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 182,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "yuanbao",
+      "paths": [
+        "{LOCALAPPDATA}/com.tencent.yuanbao/EBWebView/Default/Cache",
+        "{LOCALAPPDATA}/com.tencent.yuanbao/EBWebView/Default/Code Cache",
+        "{LOCALAPPDATA}/com.tencent.yuanbao/EBWebView/GPUCache",
+        "{LOCALAPPDATA}/com.tencent.yuanbao/EBWebView/Default/Service Worker/CacheStorage"
+      ]
+    },
+    {
+      "id": "AI-030",
+      "cat": "ai",
+      "name": "TabNine 监控与运行日志",
+      "owner": "TabNine",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\TabNine\\monitoring · logs",
+      "logic": "TabNine 监控指标与运行日志；模型配置与已下载的服务端程序不匹配。",
+      "basis": "目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 181,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "tabnine",
+      "paths": [
+        "{APPDATA}/TabNine/monitoring",
+        "{APPDATA}/TabNine/logs"
+      ]
+    },
+    {
+      "id": "AI-031",
+      "cat": "ai",
+      "name": "豆包桌面端缓存",
+      "owner": "豆包",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\Doubao\\Cache",
+      "logic": "桌面端界面与资源缓存；账号凭据与会话记录受保护；未安装则不命中。",
+      "basis": "应用缓存目录签名",
+      "confidence": "中",
+      "risk": "low",
+      "priority": 180,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "doubao",
+      "paths": [
+        "{APPDATA}/Doubao/Cache",
+        "{APPDATA}/Doubao/Code Cache",
+        "{LOCALAPPDATA}/Doubao/User Data/Default/Cache"
+      ]
+    },
+    {
+      "id": "AI-032",
+      "cat": "ai",
+      "name": "Kimi / 通义灵码 / Qoder 缓存",
+      "owner": "Kimi / 通义 / Qoder",
+      "ownerType": "AI 工具",
+      "target": "%APPDATA%\\Kimi\\Cache · .lingma\\cache",
+      "logic": "国产 AI 客户端与 IDE 插件缓存目录；未安装时对应路径不命中，命中项仅含缓存。",
+      "basis": "应用缓存目录签名",
+      "confidence": "中",
+      "risk": "low",
+      "priority": 179,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "kimi",
+      "paths": [
+        "{APPDATA}/Kimi/Cache",
+        "{APPDATA}/kimi-desktop/Cache",
+        "{APPDATA}/Qoder/Cache",
+        "{APPDATA}/Qoder/CachedData",
+        "{USERPROFILE}/.lingma/cache",
+        "{USERPROFILE}/.qoder/cache"
+      ]
+    },
+    {
+      "id": "AI-033",
+      "cat": "ai",
+      "name": "ComfyUI 临时预览与中间图",
+      "owner": "ComfyUI",
+      "ownerType": "AI 工具",
+      "target": "ComfyUI\\temp\\**",
+      "logic": "只匹配 temp 目录中的预览与中间图；output 作品、input 素材与工作流 JSON 受保护。",
+      "basis": "工作流目录标记",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 178,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "comfyui",
+      "paths": [
+        "{USERPROFILE}/ComfyUI/temp",
+        "D:/ComfyUI/temp",
+        "D:/AI/ComfyUI/temp",
+        "D:/Tools/ComfyUI/temp"
+      ]
+    },
+    {
+      "id": "AI-034",
+      "cat": "ai",
+      "name": "LM Studio 运行日志与转储",
+      "owner": "LM Studio",
+      "ownerType": "AI 工具",
+      "target": "%USERPROFILE%\\.lmstudio\\logs",
+      "logic": "运行日志与崩溃转储；模型库（models）、聊天记录与配置不在清理范围内。",
+      "basis": "目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 177,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "lmstudio",
+      "paths": [
+        "{USERPROFILE}/.lmstudio/logs",
+        "{USERPROFILE}/.cache/lm-studio/logs"
+      ]
+    },
+    {
+      "id": "AI-035",
+      "cat": "ai",
+      "name": "Hugging Face 未完成下载分片",
+      "owner": "Hugging Face",
+      "ownerType": "AI 工具",
+      "target": "%USERPROFILE%\\.cache\\huggingface\\hub\\**\\*.incomplete",
+      "logic": "中断下载残留的 .incomplete 分片与锁文件；正在被下载器占用的分片会检测句柄并跳过。",
+      "basis": "HF Hub 缓存结构 + 分片后缀",
+      "confidence": "高",
+      "risk": "medium",
+      "priority": 176,
+      "maxDepth": 5,
+      "minAgeDays": 0,
+      "tool": "hf",
+      "paths": [
+        "{USERPROFILE}/.cache/huggingface/hub"
+      ],
+      "nameGlob": "*.incomplete"
+    },
+    {
+      "id": "AI-036",
+      "cat": "ai",
+      "name": "ModelScope 未完成下载分片",
+      "owner": "ModelScope 魔搭",
+      "ownerType": "AI 工具",
+      "target": "%USERPROFILE%\\.cache\\modelscope\\**\\*.incomplete",
+      "logic": "未完成模型或数据集下载分片；完整快照与 blobs 中的有效模型权重不匹配。",
+      "basis": "ModelScope 缓存结构",
+      "confidence": "高",
+      "risk": "medium",
+      "priority": 175,
+      "maxDepth": 6,
+      "minAgeDays": 0,
+      "tool": "modelscope",
+      "paths": [
+        "{USERPROFILE}/.cache/modelscope"
+      ],
+      "nameGlob": "*.incomplete"
+    },
+    {
+      "id": "AI-037",
+      "cat": "ai",
+      "name": "Hugging Face 未被引用旧修订",
+      "owner": "Hugging Face",
+      "ownerType": "AI 工具",
+      "target": "%USERPROFILE%\\.cache\\huggingface\\hub\\models--*\\snapshots\\<旧修订>",
+      "logic": "解析 refs 引用，仅匹配未被默认分支引用且超过 30 天未修改的旧快照目录；当前使用中的快照受保护。",
+      "basis": "refs 引用关系解析 + 时间戳",
+      "confidence": "高",
+      "risk": "high",
+      "priority": 174,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "hf",
+      "paths": [
+        "{USERPROFILE}/.cache/huggingface/hub"
+      ],
+      "special": "hf_oldrev"
+    },
+    {
+      "id": "AI-038",
+      "cat": "ai",
+      "name": "Ollama 长期未使用模型层",
+      "owner": "Ollama",
+      "ownerType": "AI 工具",
+      "target": "%USERPROFILE%\\.ollama\\models\\blobs",
+      "logic": "超过 90 天未读写的模型权重层；再次使用需重新 pull 数 GB 文件，因此高风险默认不勾选。",
+      "basis": "blobs 目录 + 最后活动时间",
+      "confidence": "高",
+      "risk": "high",
+      "priority": 173,
+      "maxDepth": 3,
+      "minAgeDays": 90,
+      "tool": "ollama",
+      "paths": [
+        "{USERPROFILE}/.ollama/models/blobs"
+      ]
+    },
+    {
+      "id": "AI-039",
+      "cat": "ai",
+      "name": "pip 包缓存（AI 依赖 wheel）",
+      "owner": "pip (Python)",
+      "ownerType": "AI 工具",
+      "target": "%LOCALAPPDATA%\\pip\\cache",
+      "logic": "安装 torch、transformers 等库时下载的 wheel 缓存；清理后下次安装需重新下载，不影响已装环境。",
+      "basis": "pip 官方缓存目录",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 172,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "pip",
+      "paths": [
+        "{LOCALAPPDATA}/pip/cache"
+      ]
+    },
+    {
+      "id": "AI-040",
+      "cat": "ai",
+      "name": "uv 包管理器缓存",
+      "owner": "uv",
+      "ownerType": "AI 工具",
+      "target": "%LOCALAPPDATA%\\uv\\cache",
+      "logic": "uv 下载与解包的 Python 包缓存（AI 开发常用），删除后由 uv 按需重建，不影响现有虚拟环境。",
+      "basis": "uv 官方缓存目录",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 171,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "uv",
+      "paths": [
+        "{LOCALAPPDATA}/uv/cache"
+      ]
+    },
+    {
+      "id": "AI-041",
+      "cat": "ai",
+      "name": "npm 包缓存（AI CLI 依赖）",
+      "owner": "npm",
+      "ownerType": "AI 工具",
+      "target": "%LOCALAPPDATA%\\npm-cache\\_cacache",
+      "logic": "Claude Code、Codex 等 npm 分发的 AI CLI 及其依赖安装包缓存；清理不影响已全局安装的 CLI。",
+      "basis": "npm 缓存目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 170,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "tool": "npm",
+      "paths": [
+        "{LOCALAPPDATA}/npm-cache/_cacache",
+        "{USERPROFILE}/.npm/_cacache"
+      ]
+    },
+    {
+      "id": "AI-042",
+      "cat": "ai",
+      "name": "npx 临时执行包缓存",
+      "owner": "npx (npm exec)",
+      "ownerType": "AI 工具",
+      "target": "%LOCALAPPDATA%\\npm-cache\\_npx",
+      "logic": "npx 临时下载执行的包副本；再次执行同一命令会重新拉取最新版本，因此标中风险默认不勾选。",
+      "basis": "npx 缓存目录签名",
+      "confidence": "高",
+      "risk": "medium",
+      "priority": 169,
+      "maxDepth": 6,
+      "minAgeDays": 7,
+      "tool": "npm",
+      "paths": [
+        "{LOCALAPPDATA}/npm-cache/_npx"
+      ]
+    },
+    {
+      "id": "TMP-001",
+      "cat": "temp",
+      "name": "用户临时文件（超过 24 小时）",
+      "owner": "多应用共用",
+      "ownerType": "多应用",
+      "target": "%TEMP%\\**",
+      "logic": "只匹配超过 24 小时未修改/访问的临时文件，并跳过被进程占用及命中白名单的文件。",
+      "basis": "路径归一化 + 句柄锁检测",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 140,
+      "maxDepth": 12,
+      "minAgeDays": 1,
+      "paths": [
+        "{TEMP}"
+      ]
+    },
+    {
+      "id": "TMP-002",
+      "cat": "temp",
+      "name": "崩溃转储与缩略图缓存",
+      "owner": "Windows / 资源管理器",
+      "ownerType": "系统",
+      "target": "%LOCALAPPDATA%\\CrashDumps · thumbcache_*.db",
+      "logic": "应用崩溃转储（.dmp）与可重建的缩略图/图标数据库；不匹配用户文档。",
+      "basis": "目录签名 + 文件名通配",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 155,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/CrashDumps",
+        {
+          "dir": "{LOCALAPPDATA}/Microsoft/Windows/Explorer",
+          "nameGlob": "thumbcache_*.db,iconcache_*.db",
+          "maxDepth": 1
+        }
+      ]
+    },
+    {
+      "id": "TMP-003",
+      "cat": "temp",
+      "name": "Windows 错误报告归档（WER）",
+      "owner": "Windows 错误报告",
+      "ownerType": "系统",
+      "target": "C://ProgramData//Microsoft//Windows//WER//ReportArchive",
+      "logic": "超过 7 天的已归档错误报告；ReportQueue 正在上报的项单独按中风险处理。",
+      "basis": "WER 归档结构 + 时间戳",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 150,
+      "maxDepth": 12,
+      "minAgeDays": 7,
+      "paths": [
+        "C:/ProgramData/Microsoft/Windows/WER/ReportArchive"
+      ]
+    },
+    {
+      "id": "TMP-004",
+      "cat": "temp",
+      "name": "系统临时目录",
+      "owner": "Windows 系统服务",
+      "ownerType": "系统",
+      "target": "C://Windows//Temp//**",
+      "logic": "系统服务写入的临时文件；超过 24 小时且未被更新进程占用才纳入，可能需要管理员权限。",
+      "basis": "系统临时目录签名",
+      "confidence": "高",
+      "risk": "medium",
+      "priority": 145,
+      "maxDepth": 12,
+      "minAgeDays": 1,
+      "paths": [
+        "C:/Windows/Temp"
+      ]
+    },
+    {
+      "id": "TMP-005",
+      "cat": "temp",
+      "name": "Office 旧自动恢复副本",
+      "owner": "Microsoft Office",
+      "ownerType": "应用",
+      "target": "%APPDATA%\\Microsoft\\Word\\*.asd",
+      "logic": "超过 14 天的 Word/Excel 自动恢复文件（.asd/.wbk）；若仍有未保存文档请谨慎勾选。",
+      "basis": "Office 自动恢复命名 + 时间戳",
+      "confidence": "中",
+      "risk": "medium",
+      "priority": 152,
+      "maxDepth": 3,
+      "minAgeDays": 14,
+      "paths": [
+        "{APPDATA}/Microsoft/Word",
+        "{APPDATA}/Microsoft/Excel",
+        "{APPDATA}/Microsoft/PowerPoint"
+      ],
+      "nameGlob": "*.asd,*.wbk"
+    },
+    {
+      "id": "TMP-006",
+      "cat": "temp",
+      "name": "WER 待上报错误队列",
+      "owner": "Windows 错误报告",
+      "ownerType": "系统",
+      "target": "C://ProgramData//Microsoft//Windows//WER//ReportQueue",
+      "logic": "超过 3 天仍未完成上报的错误报告队列；正在写入的报告会被锁定跳过。",
+      "basis": "WER ReportQueue 结构",
+      "confidence": "高",
+      "risk": "medium",
+      "priority": 144,
+      "maxDepth": 12,
+      "minAgeDays": 3,
+      "paths": [
+        "C:/ProgramData/Microsoft/Windows/WER/ReportQueue"
+      ]
+    },
+    {
+      "id": "TMP-007",
+      "cat": "temp",
+      "name": "系统网络临时缓存（INetCache）",
+      "owner": "Windows 网络组件",
+      "ownerType": "系统",
+      "target": "%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache",
+      "logic": "系统组件与旧式网络控件使用的临时 Internet 文件缓存，可由系统重建。",
+      "basis": "系统缓存目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 148,
+      "maxDepth": 12,
+      "minAgeDays": 2,
+      "paths": [
+        "{LOCALAPPDATA}/Microsoft/Windows/INetCache"
+      ]
+    },
+    {
+      "id": "TMP-008",
+      "cat": "temp",
+      "name": "非 AI 应用崩溃转储（Crashpad）",
+      "owner": "多应用共用",
+      "ownerType": "多应用",
+      "target": "%APPDATA%\\*\\Crashpad\\reports",
+      "logic": "匹配其他桌面应用的 Crashpad 崩溃转储报告；AI 应用的同名目录已由高优先级 AI 规则单独归属。",
+      "basis": "Crashpad 目录结构 + 扩展名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 143,
+      "maxDepth": 12,
+      "minAgeDays": 7,
+      "paths": [
+        {
+          "dir": "{APPDATA}/*/Crashpad/reports",
+          "nameGlob": "*.dmp"
+        },
+        {
+          "dir": "{LOCALAPPDATA}/*/Crashpad/reports",
+          "nameGlob": "*.dmp"
+        }
+      ]
+    },
+    {
+      "id": "SYS-001",
+      "cat": "syscache",
+      "name": "DirectX 与字体着色器缓存",
+      "owner": "Windows / 显卡驱动",
+      "ownerType": "系统",
+      "target": "%LOCALAPPDATA%\\D3DSCache",
+      "logic": "Direct3D 管线与字体渲染缓存，首次运行游戏或应用时会自动重建。",
+      "basis": "目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 135,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/D3DSCache",
+        "{LOCALAPPDATA}/FontCache"
+      ]
+    },
+    {
+      "id": "SYS-002",
+      "cat": "syscache",
+      "name": "Windows 传递优化缓存",
+      "owner": "Windows 更新",
+      "ownerType": "系统",
+      "target": "DeliveryOptimization\\Cache",
+      "logic": "P2P 更新分发的缓存文件，可安全清理，不影响已安装补丁与更新历史。",
+      "basis": "系统缓存目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 132,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "C:/Windows/ServiceProfiles/NetworkService/AppData/Local/Microsoft/Windows/DeliveryOptimization/Cache",
+        "{LOCALAPPDATA}/DeliveryOptimization/Cache"
+      ]
+    },
+    {
+      "id": "SYS-003",
+      "cat": "syscache",
+      "name": "Windows 更新下载缓存",
+      "owner": "Windows 更新",
+      "ownerType": "系统",
+      "target": "C://Windows//SoftwareDistribution//Download",
+      "logic": "已下载更新安装包缓存；正在下载或安装中的文件会被锁定跳过，可能需要管理员权限。",
+      "basis": "更新目录签名 + 时间戳",
+      "confidence": "高",
+      "risk": "medium",
+      "priority": 131,
+      "maxDepth": 12,
+      "minAgeDays": 2,
+      "paths": [
+        "C:/Windows/SoftwareDistribution/Download"
+      ]
+    },
+    {
+      "id": "SYS-004",
+      "cat": "syscache",
+      "name": "NVIDIA 着色器缓存",
+      "owner": "NVIDIA 驱动",
+      "ownerType": "系统",
+      "target": "%LOCALAPPDATA%\\NVIDIA\\DXCache · GLCache",
+      "logic": "NVIDIA 显卡 DirectX/OpenGL 着色器缓存，游戏或渲染器首次启动时重新编译。",
+      "basis": "显卡厂商缓存目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 134,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/NVIDIA/DXCache",
+        "{LOCALAPPDATA}/NVIDIA/GLCache",
+        "{LOCALAPPDATA}/NVIDIA Corporation/NV_Cache"
+      ]
+    },
+    {
+      "id": "SYS-005",
+      "cat": "syscache",
+      "name": "AMD 着色器缓存",
+      "owner": "AMD 驱动",
+      "ownerType": "系统",
+      "target": "%LOCALAPPDATA%\\AMD\\DxCache",
+      "logic": "AMD 显卡着色器缓存，可自动重建；未检测到则显示未命中。",
+      "basis": "显卡厂商目录签名",
+      "confidence": "中",
+      "risk": "low",
+      "priority": 130,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/AMD/DxCache",
+        "{LOCALAPPDATA}/AMD/GLCache"
+      ]
+    },
+    {
+      "id": "SYS-006",
+      "cat": "syscache",
+      "name": "Intel 显卡着色器缓存",
+      "owner": "Intel 显卡驱动",
+      "ownerType": "系统",
+      "target": "%LOCALAPPDATA%\\Intel\\ShaderCache",
+      "logic": "Intel 核显着色器缓存，可安全重建；未检测到则不产生清理项。",
+      "basis": "显卡厂商目录签名",
+      "confidence": "中",
+      "risk": "low",
+      "priority": 129,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/Intel/ShaderCache",
+        "{LOCALAPPDATA}/Intel/ExtremeGraphics/ShaderCache"
+      ]
+    },
+    {
+      "id": "SYS-007",
+      "cat": "syscache",
+      "name": "旧版 Windows 升级备份（Windows.old）",
+      "owner": "Windows 升级",
+      "ownerType": "系统",
+      "target": "C://Windows.old//**",
+      "logic": "系统大版本升级前的完整备份；删除后将无法回滚到上一版本，需管理员权限，高风险默认不勾选。",
+      "basis": "升级备份目录签名",
+      "confidence": "高",
+      "risk": "high",
+      "priority": 128,
+      "maxDepth": 14,
+      "minAgeDays": 0,
+      "paths": [
+        "C:/Windows.old"
+      ]
+    },
+    {
+      "id": "SYS-008",
+      "cat": "syscache",
+      "name": "C/C++ 与 CUDA 编译缓存（ccache）",
+      "owner": "ccache 编译器缓存",
+      "ownerType": "系统",
+      "target": "%LOCALAPPDATA%\\ccache",
+      "logic": "C++ / CUDA（如编译 llama.cpp、vLLM 内核）编译器缓存，删除后下次编译稍慢，不影响源码与产物。",
+      "basis": "ccache 目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 133,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/ccache",
+        "{USERPROFILE}/.ccache"
+      ]
+    },
+    {
+      "id": "WEB-001",
+      "cat": "browser",
+      "name": "Chrome 缓存与代码缓存",
+      "owner": "Google Chrome",
+      "ownerType": "应用",
+      "target": "Chrome\\User Data\\*\\Cache",
+      "logic": "匹配所有 Profile（Default / Profile N）的 Cache 与 Code Cache；密码、书签、历史与 Cookie 受保护。",
+      "basis": "User Data 目录结构 + 进程路径",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 165,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/Google/Chrome/User Data/*/Cache",
+        "{LOCALAPPDATA}/Google/Chrome/User Data/*/Code Cache",
+        "{LOCALAPPDATA}/Google/Chrome/User Data/*/GPUCache"
+      ]
+    },
+    {
+      "id": "WEB-002",
+      "cat": "browser",
+      "name": "Edge 网页与代码缓存",
+      "owner": "Microsoft Edge",
+      "ownerType": "应用",
+      "target": "Edge\\User Data\\*\\Cache",
+      "logic": "Edge 各 Profile 的网页资源与脚本缓存；收藏夹、密码与登录状态不在匹配路径内。",
+      "basis": "User Data 目录结构",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 164,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/Microsoft/Edge/User Data/*/Cache",
+        "{LOCALAPPDATA}/Microsoft/Edge/User Data/*/Code Cache",
+        "{LOCALAPPDATA}/Microsoft/Edge/User Data/*/GPUCache"
+      ]
+    },
+    {
+      "id": "WEB-003",
+      "cat": "browser",
+      "name": "浏览器离线站点缓存（Service Worker）",
+      "owner": "Chrome / Edge",
+      "ownerType": "应用",
+      "target": "Service Worker\\CacheStorage",
+      "logic": "仅清理 CacheStorage 离线网页资源；IndexedDB 中的应用数据与账号数据不触碰，清理后需联网重载。",
+      "basis": "Service Worker 目录结构",
+      "confidence": "高",
+      "risk": "medium",
+      "priority": 163,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/Google/Chrome/User Data/*/Service Worker/CacheStorage",
+        "{LOCALAPPDATA}/Microsoft/Edge/User Data/*/Service Worker/CacheStorage"
+      ]
+    },
+    {
+      "id": "WEB-004",
+      "cat": "browser",
+      "name": "Firefox 网页缓存（cache2）",
+      "owner": "Mozilla Firefox",
+      "ownerType": "应用",
+      "target": "Profiles\\*\\cache2",
+      "logic": "仅匹配 cache2 网络缓存目录；places.sqlite（书签历史）与 logins.json（密码）受保护。",
+      "basis": "Firefox Profile 结构",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 162,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/Mozilla/Firefox/Profiles/*/cache2"
+      ]
+    },
+    {
+      "id": "WEB-005",
+      "cat": "browser",
+      "name": "Brave 浏览器缓存",
+      "owner": "Brave",
+      "ownerType": "应用",
+      "target": "Brave-Browser\\User Data\\*\\Cache",
+      "logic": "Brave 网页与脚本缓存；未安装时不命中。",
+      "basis": "User Data 目录结构",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 161,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/BraveSoftware/Brave-Browser/User Data/*/Cache",
+        "{LOCALAPPDATA}/BraveSoftware/Brave-Browser/User Data/*/Code Cache"
+      ]
+    },
+    {
+      "id": "WEB-006",
+      "cat": "browser",
+      "name": "360 浏览器缓存",
+      "owner": "360 安全/极速浏览器",
+      "ownerType": "应用",
+      "target": "360Chrome\\User Data\\Default\\Cache",
+      "logic": "360 安全浏览器与极速浏览器的网页缓存目录；书签与密码文件不匹配。",
+      "basis": "浏览器配置目录签名",
+      "confidence": "中",
+      "risk": "low",
+      "priority": 160,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/360Chrome/Chrome/User Data/*/Cache",
+        "{LOCALAPPDATA}/360ChromeX/Chrome/User Data/*/Cache",
+        "{APPDATA}/360se6/User Data/Default/Cache"
+      ]
+    },
+    {
+      "id": "WEB-007",
+      "cat": "browser",
+      "name": "QQ 浏览器缓存",
+      "owner": "QQ 浏览器",
+      "ownerType": "应用",
+      "target": "QQBrowser\\User Data\\*\\Cache",
+      "logic": "QQ 浏览器网页与代码缓存；未安装时不命中。",
+      "basis": "User Data 目录结构",
+      "confidence": "中",
+      "risk": "low",
+      "priority": 159,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/Tencent/QQBrowser/User Data/*/Cache",
+        "{APPDATA}/Tencent/QQBrowser/User Data/Default/Cache"
+      ]
+    },
+    {
+      "id": "WEB-008",
+      "cat": "browser",
+      "name": "搜狗浏览器缓存",
+      "owner": "搜狗浏览器",
+      "ownerType": "应用",
+      "target": "SogouExplorer\\Webkit\\Cache",
+      "logic": "搜狗高速浏览器缓存目录；未安装时不命中。",
+      "basis": "浏览器缓存目录签名",
+      "confidence": "低",
+      "risk": "low",
+      "priority": 158,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{APPDATA}/SogouExplorer/Webkit/Cache",
+        "{LOCALAPPDATA}/Sogou/SogouExplorer/User Data/Default/Cache"
+      ]
+    },
+    {
+      "id": "WEB-009",
+      "cat": "browser",
+      "name": "夸克浏览器缓存",
+      "owner": "夸克浏览器",
+      "ownerType": "应用",
+      "target": "Quark\\User Data\\*\\Cache",
+      "logic": "夸克桌面浏览器网页缓存；登录状态与书签受保护。",
+      "basis": "User Data 目录结构",
+      "confidence": "中",
+      "risk": "low",
+      "priority": 157,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/Quark/User Data/*/Cache",
+        "{LOCALAPPDATA}/Quark/User Data/*/Code Cache"
+      ]
+    },
+    {
+      "id": "WEB-010",
+      "cat": "browser",
+      "name": "Opera 浏览器缓存",
+      "owner": "Opera",
+      "ownerType": "应用",
+      "target": "Opera Software\\*\\Cache",
+      "logic": "Opera Stable 与 Opera GX 的缓存目录；未安装时不命中。",
+      "basis": "Opera 目录结构",
+      "confidence": "中",
+      "risk": "low",
+      "priority": 156,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/Opera Software/Opera Stable/Cache",
+        "{LOCALAPPDATA}/Opera Software/Opera GX Stable/Cache"
+      ]
+    },
+    {
+      "id": "LOG-001",
+      "cat": "logs",
+      "name": "应用运行与调试日志（Roaming）",
+      "owner": "多应用共用",
+      "ownerType": "应用",
+      "target": "%APPDATA%\\*\\logs\\*.log",
+      "logic": "各桌面应用 Roaming 目录下 logs 文件夹中的 .log 文件；AI 工具日志已由高优先级 AI 规则单独归属。",
+      "basis": "logs 目录签名 + 扩展名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 120,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{APPDATA}/*/logs"
+      ],
+      "exts": [
+        ".log"
+      ],
+      "excludeSub": [
+        "\\microsoft\\windows\\"
+      ]
+    },
+    {
+      "id": "LOG-002",
+      "cat": "logs",
+      "name": "应用运行与调试日志（Local）",
+      "owner": "多应用共用",
+      "ownerType": "应用",
+      "target": "%LOCALAPPDATA%\\*\\logs\\*.log",
+      "logic": "Local 下应用 logs 目录的 .log 文件；系统 Windows 目录、浏览器与已被 AI 规则占用的日志不重复计算。",
+      "basis": "logs 目录签名 + 去重",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 119,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        "{LOCALAPPDATA}/*/logs"
+      ],
+      "exts": [
+        ".log"
+      ],
+      "excludeSub": [
+        "\\microsoft\\windows\\",
+        "\\packages\\"
+      ]
+    },
+    {
+      "id": "LOG-003",
+      "cat": "logs",
+      "name": "开发工具构建日志",
+      "owner": "npm / pip / Gradle",
+      "ownerType": "应用",
+      "target": "npm-cache\\_logs · .gradle\\daemon",
+      "logic": "npm 安装日志与 Gradle 构建守护进程日志；不触碰依赖包缓存（_cacache 由 AI 规则单独判定）与项目源码。",
+      "basis": "包管理器日志目录",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 124,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        {
+          "dir": "{LOCALAPPDATA}/npm-cache/_logs",
+          "nameGlob": "*.log"
+        },
+        {
+          "dir": "{USERPROFILE}/.npm/_logs",
+          "nameGlob": "*.log"
+        },
+        {
+          "dir": "{USERPROFILE}/.gradle/daemon",
+          "nameGlob": "*.log"
+        }
+      ]
+    },
+    {
+      "id": "LOG-004",
+      "cat": "logs",
+      "name": "软件安装与更新日志",
+      "owner": "Windows Installer / 安装器",
+      "ownerType": "系统",
+      "target": "Package Manager\\Logs · Installers\\logs",
+      "logic": "软件包管理器与安装器的安装/卸载日志，便于排查安装失败后通常无需长期保留。",
+      "basis": "安装日志目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 123,
+      "maxDepth": 12,
+      "minAgeDays": 0,
+      "paths": [
+        {
+          "dir": "C:/ProgramData/Package Manager/Logs",
+          "nameGlob": "*.log,*.txt"
+        },
+        "{LOCALAPPDATA}/Installers/logs"
+      ]
+    },
+    {
+      "id": "LOG-005",
+      "cat": "logs",
+      "name": "Docker Desktop 运行日志",
+      "owner": "Docker Desktop",
+      "ownerType": "应用",
+      "target": "%LOCALAPPDATA%\\Docker\\log\\*.log",
+      "logic": "仅匹配 Docker log 目录中的 .log 文本日志；虚拟机磁盘（.vhdx）、镜像、容器与配置绝不触碰。",
+      "basis": "Docker 日志目录 + 扩展名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 126,
+      "maxDepth": 4,
+      "minAgeDays": 0,
+      "paths": [
+        {
+          "dir": "{LOCALAPPDATA}/Docker/log",
+          "nameGlob": "*.log"
+        }
+      ]
+    },
+    {
+      "id": "LOG-006",
+      "cat": "logs",
+      "name": "Windows 组件与更新日志（CBS / DISM）",
+      "owner": "Windows 组件服务",
+      "ownerType": "系统",
+      "target": "C://Windows//Logs//CBS//*.log",
+      "logic": "系统更新与组件服务日志，排查 Windows 更新问题时会用到；清理需要管理员权限。",
+      "basis": "系统日志目录 + 扩展名",
+      "confidence": "高",
+      "risk": "medium",
+      "priority": 122,
+      "maxDepth": 2,
+      "minAgeDays": 0,
+      "paths": [
+        {
+          "dir": "C:/Windows/Logs/CBS",
+          "nameGlob": "*.log"
+        },
+        {
+          "dir": "C:/Windows/Logs/DISM",
+          "nameGlob": "*.log"
+        }
+      ]
+    },
+    {
+      "id": "LOG-007",
+      "cat": "logs",
+      "name": "显卡与硬件驱动安装日志",
+      "owner": "NVIDIA / 硬件驱动",
+      "ownerType": "应用",
+      "target": "NVIDIA Corporation\\Downloader\\*.log",
+      "logic": "显卡驱动下载器与安装程序留下的文本日志；不匹配驱动安装包本体。",
+      "basis": "驱动日志目录 + 扩展名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 121,
+      "maxDepth": 3,
+      "minAgeDays": 0,
+      "paths": [
+        {
+          "dir": "C:/ProgramData/NVIDIA Corporation/Downloader",
+          "nameGlob": "*.log"
+        },
+        {
+          "dir": "C:/ProgramData/NVIDIA/Logs",
+          "nameGlob": "*.log"
+        }
+      ]
+    },
+    {
+      "id": "LOG-008",
+      "cat": "logs",
+      "name": "Squirrel 更新临时残留",
+      "owner": "Squirrel 更新框架",
+      "ownerType": "应用",
+      "target": "%LOCALAPPDATA%\\SquirrelTemp",
+      "logic": "Electron 应用 Squirrel 更新框架遗留的临时下载与解压文件，超过 7 天未使用。",
+      "basis": "SquirrelTemp 目录签名",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 118,
+      "maxDepth": 12,
+      "minAgeDays": 7,
+      "paths": [
+        "{LOCALAPPDATA}/SquirrelTemp"
+      ]
+    },
+    {
+      "id": "REC-001",
+      "cat": "recycle",
+      "name": "回收站内容（按原始位置核对）",
+      "owner": "Windows 回收站",
+      "ownerType": "系统",
+      "target": "各盘 \\$Recycle.Bin\\SID\\$I*",
+      "logic": "逐个解析 $I 元数据还原原始文件名、原路径与删除时间；清空后不可恢复，默认不勾选。",
+      "basis": "$I 元数据二进制解析",
+      "confidence": "高",
+      "risk": "medium",
+      "priority": 90,
+      "maxDepth": 2,
+      "minAgeDays": 0,
+      "special": "recycle"
+    },
+    {
+      "id": "DLD-001",
+      "cat": "downloads",
+      "name": "旧安装包（超过设定天数未使用）",
+      "owner": "用户下载目录",
+      "ownerType": "用户",
+      "target": "Downloads\\*.exe · *.msi",
+      "logic": "按设置中的过期天数判定，仅匹配下载目录中的可执行/MSI 安装包；文档、图片、压缩包不匹配。",
+      "basis": "扩展名 + 最后活动时间",
+      "confidence": "高",
+      "risk": "high",
+      "priority": 105,
+      "maxDepth": 2,
+      "minAgeDays": 0,
+      "paths": [
+        "{DOWNLOADS}"
+      ],
+      "exts": [
+        ".exe",
+        ".msi"
+      ]
+    },
+    {
+      "id": "DLD-002",
+      "cat": "downloads",
+      "name": "废弃的未完成下载分片",
+      "owner": "浏览器下载残留",
+      "ownerType": "用户",
+      "target": "Downloads\\*.crdownload · *.part",
+      "logic": "浏览器或下载工具异常中断留下的 .crdownload / .part 临时分片，超过 7 天且未被下载器占用。",
+      "basis": "下载分片后缀 + 句柄检测",
+      "confidence": "高",
+      "risk": "low",
+      "priority": 110,
+      "maxDepth": 3,
+      "minAgeDays": 7,
+      "paths": [
+        "{DOWNLOADS}"
+      ],
+      "exts": [
+        ".crdownload",
+        ".part",
+        ".partial",
+        ".download"
+      ]
+    },
+    {
+      "id": "DLD-003",
+      "cat": "downloads",
+      "name": "重复下载的安装包与压缩包副本",
+      "owner": "用户下载目录",
+      "ownerType": "用户",
+      "target": "Downloads\\* (1).zip · * (1).exe",
+      "logic": "文件名带「(数字)」副本标记的安装包或压缩包（不碰文档类），超过 30 天未使用；逐项确认后清理。",
+      "basis": "副本命名规则 + 扩展名限制",
+      "confidence": "中",
+      "risk": "medium",
+      "priority": 109,
+      "maxDepth": 2,
+      "minAgeDays": 30,
+      "paths": [
+        "{DOWNLOADS}"
+      ],
+      "exts": [
+        ".zip",
+        ".exe",
+        ".msi",
+        ".rar",
+        ".7z"
+      ],
+      "nameGlob": "* ([0-9]).*"
+    },
+    {
+      "id": "DLD-004",
+      "cat": "downloads",
+      "name": "过期课程视频与大媒体文件",
+      "owner": "用户下载目录",
+      "ownerType": "用户",
+      "target": "Downloads\\*.mp4 · *.mkv",
+      "logic": "下载目录中超过设定天数未使用的视频文件；可能仍有观看或学习用途，默认不勾选。",
+      "basis": "媒体扩展名 + 时间阈值",
+      "confidence": "高",
+      "risk": "medium",
+      "priority": 104,
+      "maxDepth": 2,
+      "minAgeDays": 0,
+      "paths": [
+        "{DOWNLOADS}"
+      ],
+      "exts": [
+        ".mp4",
+        ".mkv",
+        ".avi",
+        ".mov"
+      ]
+    },
+    {
+      "id": "DLD-005",
+      "cat": "downloads",
+      "name": "过期磁盘镜像（ISO / IMG）",
+      "owner": "用户下载目录",
+      "ownerType": "用户",
+      "target": "Downloads\\*.iso",
+      "logic": "超过 180 天未使用的系统或软件镜像；重新获取成本较高，高风险默认不勾选。",
+      "basis": "镜像扩展名 + 180 天阈值",
+      "confidence": "高",
+      "risk": "high",
+      "priority": 103,
+      "maxDepth": 2,
+      "minAgeDays": 180,
+      "paths": [
+        "{DOWNLOADS}"
+      ],
+      "exts": [
+        ".iso",
+        ".img"
+      ]
+    }
+  ],
+  "aiTools": [
+    {
+      "id": "workbuddy",
+      "name": "WorkBuddy",
+      "mark": "WB",
+      "color": "#0F6B54",
+      "bg": "#E4F2EB",
+      "kind": "桌面智能体"
+    },
+    {
+      "id": "opencode",
+      "name": "opencode",
+      "mark": "OC",
+      "color": "#2E2E3A",
+      "bg": "#ECECF3",
+      "kind": "AI 编程智能体"
+    },
+    {
+      "id": "zcode",
+      "name": "ZCode",
+      "mark": "ZC",
+      "color": "#4A5FD9",
+      "bg": "#ECEFFB",
+      "kind": "AI 编程 IDE"
+    },
+    {
+      "id": "trae",
+      "name": "Trae / SOLO",
+      "mark": "Tr",
+      "color": "#3B82A6",
+      "bg": "#E8F2F8",
+      "kind": "AI 编程 IDE"
+    },
+    {
+      "id": "vscode",
+      "name": "VS Code + Copilot",
+      "mark": "VS",
+      "color": "#2F6FB5",
+      "bg": "#E8F0FA",
+      "kind": "AI 编程助手"
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "mark": "C",
+      "color": "#2E2E3A",
+      "bg": "#ECECF3",
+      "kind": "AI 编程助手"
+    },
+    {
+      "id": "claude",
+      "name": "Claude / Claude Code",
+      "mark": "Cl",
+      "color": "#B4603C",
+      "bg": "#F7ECE5",
+      "kind": "AI 助手与 CLI"
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "mark": "G",
+      "color": "#1E7F6B",
+      "bg": "#E6F2EE",
+      "kind": "桌面 AI 助手"
+    },
+    {
+      "id": "codex",
+      "name": "OpenAI Codex",
+      "mark": "Cx",
+      "color": "#1E7F6B",
+      "bg": "#E6F2EE",
+      "kind": "AI 编程 CLI"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini / Antigravity",
+      "mark": "Gm",
+      "color": "#4666D6",
+      "bg": "#EAEFFC",
+      "kind": "AI CLI 与 IDE"
+    },
+    {
+      "id": "codebuddy",
+      "name": "CodeBuddy / Copilot",
+      "mark": "CB",
+      "color": "#356AE6",
+      "bg": "#EBF1FD",
+      "kind": "AI 编程插件"
+    },
+    {
+      "id": "windsurf",
+      "name": "Windsurf",
+      "mark": "W",
+      "color": "#0D9488",
+      "bg": "#E6F7F5",
+      "kind": "AI 编程 IDE"
+    },
+    {
+      "id": "yuanbao",
+      "name": "腾讯元宝",
+      "mark": "YB",
+      "color": "#2B7DE9",
+      "bg": "#E9F2FD",
+      "kind": "国产桌面 AI"
+    },
+    {
+      "id": "doubao",
+      "name": "豆包",
+      "mark": "豆",
+      "color": "#3B6EF6",
+      "bg": "#ECF1FE",
+      "kind": "国产桌面 AI"
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi / 通义 / Qoder",
+      "mark": "K",
+      "color": "#5B4BC4",
+      "bg": "#F0EEFC",
+      "kind": "国产 AI 工具"
+    },
+    {
+      "id": "tabnine",
+      "name": "TabNine",
+      "mark": "TN",
+      "color": "#6A45B8",
+      "bg": "#F0EBFA",
+      "kind": "AI 代码补全"
+    },
+    {
+      "id": "comfyui",
+      "name": "ComfyUI",
+      "mark": "Co",
+      "color": "#6C56D9",
+      "bg": "#EFECFB",
+      "kind": "AI 图像工作流"
+    },
+    {
+      "id": "lmstudio",
+      "name": "LM Studio",
+      "mark": "LM",
+      "color": "#4670A8",
+      "bg": "#E9F0F8",
+      "kind": "本地模型工具"
+    },
+    {
+      "id": "hf",
+      "name": "Hugging Face",
+      "mark": "HF",
+      "color": "#B8861A",
+      "bg": "#FBF1D9",
+      "kind": "模型下载缓存"
+    },
+    {
+      "id": "modelscope",
+      "name": "ModelScope 魔搭",
+      "mark": "MS",
+      "color": "#BF642C",
+      "bg": "#FBEDE3",
+      "kind": "模型下载缓存"
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "mark": "O",
+      "color": "#4A4F57",
+      "bg": "#ECEEF0",
+      "kind": "本地大模型运行时"
+    },
+    {
+      "id": "pip",
+      "name": "pip (Python 包缓存)",
+      "mark": "Py",
+      "color": "#3E6E8E",
+      "bg": "#EAF2F7",
+      "kind": "AI 开发依赖缓存"
+    },
+    {
+      "id": "uv",
+      "name": "uv 包缓存",
+      "mark": "uv",
+      "color": "#6E56CF",
+      "bg": "#F0EDFC",
+      "kind": "AI 开发依赖缓存"
+    },
+    {
+      "id": "npm",
+      "name": "npm / npx 缓存",
+      "mark": "npm",
+      "color": "#C43B2B",
+      "bg": "#FBECEA",
+      "kind": "AI CLI 依赖缓存"
+    }
+  ]
+}
